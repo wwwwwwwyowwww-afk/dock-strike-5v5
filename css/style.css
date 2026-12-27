@@ -1,0 +1,943 @@
+/* ==========================================================================
+   DOCK STRIKE: GLOBAL OFFENSIVE — Tactical HUD & UI Stylesheet
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:root {
+  --ct-blue: #5ca8e6;
+  --ct-blue-dim: rgba(92, 168, 230, 0.22);
+  --t-gold: #e6a945;
+  --t-gold-dim: rgba(230, 169, 69, 0.22);
+  --accent: #f2b63d;
+  --danger: #e84d4d;
+  --hud-bg: rgba(12, 16, 22, 0.78);
+  --hud-border: rgba(255, 255, 255, 0.14);
+  --text-main: #eef3f8;
+  --text-muted: #8ea0b2;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1117;
+  font-family: 'Segoe UI', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+  color: var(--text-main);
+}
+
+#game-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ======================== OVERLAYS & EFFECTS ======================== */
+#damage-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  box-shadow: inset 0 0 110px rgba(232, 45, 45, 0);
+  transition: box-shadow 0.12s ease-out;
+}
+
+#damage-indicator {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 240px;
+  height: 240px;
+  margin: -120px 0 0 -120px;
+  pointer-events: none;
+  z-index: 8;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+#damage-indicator-arc {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 6px solid transparent;
+  border-top-color: rgba(255, 55, 55, 0.9);
+  filter: drop-shadow(0 0 8px rgba(255, 40, 40, 0.8));
+}
+
+#flashbang-overlay {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 25;
+}
+
+/* ======================== AWP SCOPE OVERLAY ======================== */
+#scope-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  display: none;
+}
+
+.scope-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 0%,
+    transparent 34vh,
+    rgba(0, 0, 0, 0.92) 34.4vh,
+    #040608 42vh
+  );
+}
+
+.scope-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68.4vh;
+  height: 68.4vh;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 3px solid #0b0e12;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.75);
+}
+
+.scope-line-h,
+.scope-line-v {
+  position: absolute;
+  background: rgba(8, 10, 12, 0.95);
+  transition: filter 0.08s ease, opacity 0.08s ease;
+}
+
+.scope-line-h {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  transform: translateY(-50%);
+}
+
+.scope-line-v {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  transform: translateX(-50%);
+}
+
+.scope-thick-left,
+.scope-thick-right,
+.scope-thick-top,
+.scope-thick-bot {
+  position: absolute;
+  background: #06080a;
+}
+
+.scope-thick-left { top: 50%; left: calc(50% - 34.2vh); width: 12vh; height: 4px; transform: translateY(-50%); }
+.scope-thick-right { top: 50%; right: calc(50% - 34.2vh); width: 12vh; height: 4px; transform: translateY(-50%); }
+.scope-thick-top { left: 50%; top: calc(50% - 34.2vh); height: 12vh; width: 4px; transform: translateX(-50%); }
+.scope-thick-bot { left: 50%; bottom: calc(50% - 34.2vh); height: 12vh; width: 4px; transform: translateX(-50%); }
+
+.scope-ticks-h,
+.scope-ticks-v {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.scope-ticks-h {
+  width: 24vh;
+  height: 10px;
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent,
+    transparent 1.8vh,
+    rgba(0, 0, 0, 0.85) 1.8vh,
+    rgba(0, 0, 0, 0.85) calc(1.8vh + 1.5px)
+  );
+}
+
+.scope-ticks-v {
+  height: 24vh;
+  width: 10px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 1.8vh,
+    rgba(0, 0, 0, 0.85) 1.8vh,
+    rgba(0, 0, 0, 0.85) calc(1.8vh + 1.5px)
+  );
+}
+
+#scope-overlay.blurred .scope-line-h,
+#scope-overlay.blurred .scope-line-v {
+  filter: blur(2.2px);
+  opacity: 0.55;
+}
+
+#scope-zoom-badge {
+  position: absolute;
+  top: calc(50% + 22vh);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Consolas', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.65);
+  background: rgba(0, 0, 0, 0.45);
+  padding: 2px 8px;
+  border-radius: 2px;
+}
+
+/* ======================== START / PAUSE MENU ======================== */
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 35%, rgba(20, 30, 42, 0.88), rgba(7, 10, 14, 0.94));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+  backdrop-filter: blur(6px);
+}
+
+.menu-box {
+  width: min(680px, 94vw);
+  background: rgba(15, 20, 27, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 3px solid var(--accent);
+  padding: 26px 30px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+}
+
+.menu-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+
+.menu-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #fff;
+}
+
+.menu-title span {
+  color: var(--accent);
+}
+
+.menu-tag {
+  font-family: 'Consolas', monospace;
+  font-size: 12px;
+  color: var(--ct-blue);
+  letter-spacing: 1px;
+}
+
+.section-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.option-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.option-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.select-card {
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+
+.select-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.select-card.active {
+  border-color: var(--accent);
+  background: rgba(242, 182, 61, 0.12);
+}
+
+.select-card strong {
+  display: block;
+  font-size: 14px;
+  color: #fff;
+  margin-bottom: 3px;
+}
+
+.select-card.active strong {
+  color: var(--accent);
+}
+
+.select-card > span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.badge-new {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  margin-left: 4px;
+  background: var(--accent);
+  color: #111;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+.menu-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12.5px;
+}
+
+.menu-settings-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.menu-settings-row select,
+.menu-settings-row input[type="range"] {
+  accent-color: var(--accent);
+  background: #1a232e;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+#start-btn {
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  background: var(--accent);
+  color: #101419;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+#start-btn:hover {
+  background: #ffca57;
+}
+
+.controls-info {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 18px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.controls-info b {
+  color: var(--accent);
+  font-family: 'Consolas', monospace;
+}
+
+/* ======================== IN-GAME HUD ======================== */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  display: none;
+}
+
+/* Top Scoreboard + Alive Player Cards (CS:GO Style) */
+#top-bar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.team-avatars {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  background: var(--hud-bg);
+  padding: 4px 8px;
+  border: 1px solid var(--hud-border);
+}
+
+.avatar-pip {
+  width: 18px;
+  height: 24px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.avatar-pip.blue.alive { background: var(--ct-blue-dim); border-color: var(--ct-blue); color: #fff; }
+.avatar-pip.red.alive { background: var(--t-gold-dim); border-color: var(--t-gold); color: #fff; }
+.avatar-pip.dead { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.08); color: #555; }
+.avatar-pip.self { box-shadow: 0 0 0 1px #5eff6c; }
+
+#scoreboard-center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  padding: 5px 16px;
+  font-family: 'Consolas', monospace;
+}
+
+.score-num {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.score-blue { color: var(--ct-blue); }
+.score-red { color: var(--t-gold); }
+
+#round-timer-wrap {
+  text-align: center;
+  min-width: 72px;
+}
+
+#round-timer {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+}
+
+#round-num {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.8px;
+}
+
+/* Radar */
+#radar-wrap {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(10, 16, 20, 0.82);
+  border: 1px solid var(--hud-border);
+  padding: 5px;
+}
+
+#radar {
+  display: block;
+  width: 200px;
+  height: 112px;
+}
+
+#radar-callout {
+  font-family: 'Consolas', monospace;
+  font-size: 11px;
+  color: var(--ct-blue);
+  text-align: center;
+  margin-top: 3px;
+  letter-spacing: 0.5px;
+}
+
+/* Killfeed */
+#killfeed {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.kf-item {
+  background: rgba(10, 14, 20, 0.82);
+  padding: 4px 10px;
+  border-right: 3px solid var(--accent);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.kf-item.my-kill {
+  border-color: #ff4747;
+  box-shadow: inset 0 0 0 1px rgba(255, 71, 71, 0.45);
+}
+
+.kf-badge {
+  font-family: 'Consolas', monospace;
+  font-size: 10px;
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dce6f0;
+}
+
+.kf-badge.hs { background: rgba(232, 77, 77, 0.28); color: #ff7676; }
+.kf-badge.noscope { background: rgba(242, 182, 61, 0.25); color: #ffd166; }
+.kf-badge.flash { background: rgba(255, 255, 255, 0.25); color: #fff; }
+.kf-badge.wall { background: rgba(140, 180, 220, 0.25); color: #9cd0ff; }
+
+/* Dynamic Crosshair & Hitmarker */
+#crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.ch-line {
+  position: absolute;
+  background: #5eff6c;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.9);
+}
+
+#ch-top { width: 2px; height: 9px; left: -1px; bottom: 5px; }
+#ch-bot { width: 2px; height: 9px; left: -1px; top: 5px; }
+#ch-left { width: 9px; height: 2px; right: 5px; top: -1px; }
+#ch-right { width: 9px; height: 2px; left: 5px; top: -1px; }
+#ch-dot {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  left: -1px;
+  top: -1px;
+  background: #5eff6c;
+  display: none;
+}
+
+#hitmarker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  transition: opacity 0.08s;
+}
+
+#hitmarker::before,
+#hitmarker::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 0;
+  width: 2px;
+  height: 20px;
+  background: #ffffff;
+}
+
+#hitmarker::before { transform: rotate(45deg); }
+#hitmarker::after { transform: rotate(-45deg); }
+#hitmarker.hs::before,
+#hitmarker.hs::after { background: #ff4242; }
+
+/* Bottom Left: Money + Health + Armor */
+#bottom-left {
+  position: absolute;
+  bottom: 16px;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#money-box {
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  border-left: 3px solid #6bd679;
+  padding: 4px 12px;
+  font-family: 'Consolas', monospace;
+  font-size: 18px;
+  font-weight: 800;
+  color: #7ee88b;
+  width: fit-content;
+}
+
+#buy-hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 8px;
+}
+
+#vitals-box {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  padding: 7px 16px;
+  font-family: 'Consolas', monospace;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.hp-wrap { color: #fff; }
+.hp-wrap.low { color: #ff5252; }
+.armor-wrap { color: var(--ct-blue); font-size: 22px; }
+#helmet-badge {
+  font-size: 11px;
+  padding: 1px 4px;
+  border: 1px solid var(--ct-blue);
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+/* Bottom Right: Weapon, Ammo & Inventory Slots */
+#bottom-right {
+  position: absolute;
+  bottom: 16px;
+  right: 18px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+#slot-strip {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.slot-pill {
+  background: rgba(10, 14, 20, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 5px 9px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: 'Consolas', monospace;
+}
+
+.slot-pill.owned { color: #dbe6f2; }
+.slot-pill.active {
+  border-color: var(--accent);
+  background: rgba(34, 27, 14, 0.94);
+  color: var(--accent);
+  font-weight: 700;
+}
+.slot-pill.empty { opacity: 0.42; }
+
+#ammo-panel {
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  padding: 7px 16px;
+  text-align: right;
+  min-width: 230px;
+}
+
+#weapon-name {
+  font-size: 12px;
+  color: var(--ct-blue);
+  letter-spacing: 0.8px;
+  font-weight: 700;
+}
+
+#ammo-text {
+  font-family: 'Consolas', monospace;
+  font-size: 28px;
+  font-weight: 900;
+  color: #fff;
+}
+
+#action-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Reload / Throw Progress Bar */
+#progress-wrap {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  display: none;
+  text-align: center;
+}
+
+#progress-label {
+  font-size: 11px;
+  color: #fff;
+  margin-bottom: 4px;
+  text-shadow: 0 1px 2px #000;
+}
+
+#progress-track {
+  width: 100%;
+  height: 5px;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+#progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+}
+
+/* Round Banner & Spectate */
+#banner {
+  position: absolute;
+  top: 23%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10, 14, 20, 0.9);
+  border: 1px solid var(--accent);
+  border-left: 4px solid var(--accent);
+  padding: 14px 30px;
+  text-align: center;
+  display: none;
+  min-width: 320px;
+}
+
+#banner-title {
+  font-size: 21px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+#banner-sub {
+  font-size: 13px;
+  color: var(--accent);
+  margin-top: 4px;
+}
+
+#spectate-bar {
+  position: absolute;
+  bottom: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--hud-bg);
+  border: 1px solid var(--ct-blue);
+  color: var(--ct-blue);
+  padding: 8px 18px;
+  font-size: 13px;
+  display: none;
+}
+
+/* ======================== CS:GO BUY MENU (B) ======================== */
+#buy-menu {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 17, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.buy-panel {
+  width: min(780px, 95vw);
+  background: rgba(14, 19, 26, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 3px solid var(--ct-blue);
+  padding: 20px 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+.buy-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.buy-header h2 {
+  font-size: 18px;
+  letter-spacing: 1.5px;
+}
+
+.buy-cash {
+  font-family: 'Consolas', monospace;
+  font-size: 20px;
+  font-weight: 800;
+  color: #7ee88b;
+}
+
+.buy-columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.buy-col h3 {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 8px;
+}
+
+.buy-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.buy-item:hover:not(:disabled) {
+  background: rgba(92, 168, 230, 0.15);
+  border-color: var(--ct-blue);
+}
+
+.buy-item.equipped {
+  border-color: #6bd679;
+  background: rgba(107, 214, 121, 0.12);
+}
+
+.buy-item:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.buy-item-name { font-size: 13px; font-weight: 700; display: block; }
+.buy-item-desc { font-size: 11px; color: var(--text-muted); display: block; margin-top: 2px; }
+.buy-item-price { font-family: 'Consolas', monospace; font-size: 13px; font-weight: 700; color: #7ee88b; }
+
+.buy-footer {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+#close-buy-btn {
+  padding: 7px 18px;
+  background: var(--ct-blue);
+  color: #0b1117;
+  border: none;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ======================== TAB SCOREBOARD ======================== */
+#scoreboard-modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 28;
+  pointer-events: none;
+}
+
+.sb-card {
+  width: min(740px, 94vw);
+  background: rgba(10, 14, 20, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 16px 20px;
+  backdrop-filter: blur(4px);
+}
+
+.sb-title {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+
+.sb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}
+
+.sb-table th {
+  text-align: left;
+  padding: 5px 8px;
+  color: var(--text-muted);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  font-weight: 600;
+}
+
+.sb-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-family: 'Consolas', monospace;
+}
+
+.sb-row-self {
+  background: rgba(94, 255, 108, 0.12);
+  font-weight: 700;
+}
+
+.sb-row-dead {
+  opacity: 0.48;
+}
